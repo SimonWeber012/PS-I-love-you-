@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Srdíčková trefa</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Pozadí pro oslavu */
+        body.celebrate {
+            background-color: #ffdde1;
+            transition: background 0.3s;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        .character {
+            font-size: 80px;
+            position: absolute;
+            user-select: none;
+        }
+
+        #man { bottom: 20px; left: 20px; }
+        #woman { top: 50px; right: 50px; transition: all 0.5s; }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            transition: transform 0.6s linear;
+        }
+
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            color: #ff4d6d;
+            font-weight: bold;
+            display: none;
+            text-shadow: 2px 2px 10px white;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="message">MILUJI TĚ!</div>
+    <div id="man" class="character">👨</div>
+    <div id="woman" class="character">👩</div>
+</div>
+
+<script>
+    const container = document.getElementById('game-container');
+    const woman = document.getElementById('woman');
+    const message = document.getElementById('message');
+    const body = document.body;
+
+    // Funkce pro pohyb ženy (aby to byla trochu výzva)
+    function moveWoman() {
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight / 2);
+        woman.style.left = x + 'px';
+        woman.style.top = y + 'px';
+    }
+
+    // Každé 2 sekundy se žena pohne
+    setInterval(moveWoman, 2000);
+
+    container.addEventListener('click', (e) => {
+        // 1. Vytvoříme srdce na pozici muže
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.className = 'heart';
+        heart.style.left = '50px';
+        heart.style.bottom = '50px';
+        container.appendChild(heart);
+
+        // 2. Animace srdce k místu, kam jsi klikl
+        setTimeout(() => {
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+        }, 10);
+
+        // 3. Kontrola zásahu
+        const womanRect = woman.getBoundingClientRect();
+        if (e.clientX > womanRect.left && e.clientX < womanRect.right &&
+            e.clientY > womanRect.top && e.clientY < womanRect.bottom) {
+            
+            celebrate();
+        }
+
+        // Smazání srdce po doletu
+        setTimeout(() => heart.remove(), 600);
+    });
+
+    function celebrate() {
+        message.style.display = 'block';
+        body.classList.add('celebrate');
+        
+        // Po 1.5 sekundě oslava zmizí
+        setTimeout(() => {
+            message.style.display = 'none';
+            body.classList.remove('celebrate');
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
